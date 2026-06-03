@@ -1,0 +1,1 @@
+sclera @ git+https://github.com/DaryeDev/scleraSDK-python.git

@@ -1,0 +1,9 @@
+name: sclera
+version: 2.0.0
+description: Sclera integration — orchestrate user devices and apps via call_action
+provides_tools:
+  - call_action
+provides_hooks:
+  - on_session_start
+  - pre_llm_call
+  - on_session_finalize
