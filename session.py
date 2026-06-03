@@ -110,7 +110,7 @@ class ScleraSession:
             return self._sdk_error or SDK_INSTALL_HINT
         if not self._started:
             return (
-                "Sclera session not started yet (should start automatically on new sessions). "
+                "Sclera session not started yet (plugin should connect on load). "
                 "Run /sclerapair if you have not paired this agent yet."
             )
         if self._pairing_user_code:
@@ -134,9 +134,8 @@ class ScleraSession:
             return f"[Sclera] {self._sdk_error}"
         if not self._started:
             return (
-                "[Sclera] Session not started. Sclera should connect automatically when a "
-                "Hermes session begins; if this persists, check agent logs. Run /sclerapair "
-                "on first setup."
+                "[Sclera] Session not started. Sclera should connect when the plugin loads; "
+                "if this persists, check agent logs. Run /sclerapair on first setup."
             )
         if not self._logged_in:
             hint = self.status_message()
@@ -183,7 +182,7 @@ class ScleraSession:
     # ── Lifecycle ────────────────────────────────────────────────────────
 
     def start_if_needed(self) -> None:
-        """Connect on Hermes session start (idempotent, failures are logged only)."""
+        """Connect on plugin load (idempotent, failures are logged only). Login runs on connect if paired."""
         self.refresh_sdk_status()
         if self._started:
             return

@@ -8,17 +8,6 @@ from .session import session
 logger = logging.getLogger(__name__)
 
 
-def _on_session_start(session_id, model, platform, **kwargs) -> None:
-    """Start Sclera when a new Hermes session begins."""
-    logger.debug(
-        "on_session_start: auto-starting Sclera (session=%s model=%s platform=%s)",
-        session_id,
-        model,
-        platform,
-    )
-    session.start_if_needed()
-
-
 def _on_pre_llm_call(**kwargs) -> dict[str, str]:
     """Inject Sclera context every turn (connections when logged in, else status)."""
     session.refresh_sdk_status()
@@ -29,20 +18,6 @@ def _on_pre_llm_call(**kwargs) -> dict[str, str]:
         session.logged_in,
     )
     return {"context": context}
-
-
-def _on_session_finalize(session_id, platform, **kwargs) -> None:
-    """Close Sclera when the Hermes session is torn down (/new, quit, gateway GC)."""
-    if session.started:
-        logger.debug(
-            "on_session_finalize: stopping Sclera (hermes_session=%s platform=%s)",
-            session_id,
-            platform,
-        )
-        try:
-            session.stop()
-        except Exception as exc:
-            logger.warning("Sclera cleanup on finalize failed: %s", exc)
 
 
 def _cmd_sclerastop(_raw_args: str) -> str:
@@ -76,9 +51,7 @@ def register(ctx) -> None:
         # check_fn=tools._check_sclera_available,
     )
 
-    ctx.register_hook("on_session_start", _on_session_start)
     ctx.register_hook("pre_llm_call", _on_pre_llm_call)
-    ctx.register_hook("on_session_finalize", _on_session_finalize)
 
     ctx.register_command(
         "sclerastop",
@@ -95,3 +68,6 @@ def register(ctx) -> None:
         handler=_cmd_sclerastatus,
         description="Show Sclera connection and login status",
     )
+
+    logger.debug("register: connecting to Sclera and attempting login if paired")
+    session.start_if_needed()
